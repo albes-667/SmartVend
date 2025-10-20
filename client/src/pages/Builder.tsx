@@ -1,0 +1,153 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import IngredientSelector from "@/components/IngredientSelector";
+import DrinkPreview from "@/components/DrinkPreview";
+import { useToast } from "@/hooks/use-toast";
+
+//todo: remove mock functionality
+const mockIngredients = {
+  base: [
+    { id: "water", name: "Water", calories: 0, price: 0, category: "Base" },
+    { id: "coconut-water", name: "Coconut Water", calories: 45, price: 0.5, category: "Base" },
+    { id: "almond-milk", name: "Almond Milk", calories: 30, price: 0.5, category: "Base" },
+  ],
+  protein: [
+    { id: "whey", name: "Whey Protein", calories: 120, price: 1.5, category: "Protein" },
+    { id: "plant", name: "Plant Protein", calories: 110, price: 1.5, category: "Protein" },
+    { id: "collagen", name: "Collagen", calories: 70, price: 2.0, category: "Protein" },
+  ],
+  supplements: [
+    { id: "creatine", name: "Creatine", calories: 0, price: 1.0, category: "Supplement" },
+    { id: "bcaa", name: "BCAAs", calories: 10, price: 1.2, category: "Supplement" },
+    { id: "caffeine", name: "Caffeine", calories: 5, price: 0.8, category: "Supplement" },
+    { id: "electrolytes", name: "Electrolytes", calories: 5, price: 0.7, category: "Supplement" },
+  ],
+  flavors: [
+    { id: "berry", name: "Berry Blast", calories: 10, price: 0.3, category: "Flavor" },
+    { id: "citrus", name: "Citrus Punch", calories: 10, price: 0.3, category: "Flavor" },
+    { id: "tropical", name: "Tropical Mix", calories: 15, price: 0.3, category: "Flavor" },
+    { id: "vanilla", name: "Vanilla", calories: 20, price: 0.4, category: "Flavor" },
+  ],
+};
+
+const allIngredients = [
+  ...mockIngredients.base,
+  ...mockIngredients.protein,
+  ...mockIngredients.supplements,
+  ...mockIngredients.flavors,
+];
+
+export default function Builder() {
+  const [selectedIds, setSelectedIds] = useState<string[]>(["water"]);
+  const { toast } = useToast();
+
+  const toggleIngredient = (id: string) => {
+    setSelectedIds(prev =>
+      prev.includes(id)
+        ? prev.filter(i => i !== id)
+        : [...prev, id]
+    );
+  };
+
+  const selectedIngredients = allIngredients.filter(ing =>
+    selectedIds.includes(ing.id)
+  );
+
+  const totalCalories = selectedIngredients.reduce((sum, ing) => sum + ing.calories, 0);
+  const totalPrice = 2.99 + selectedIngredients.reduce((sum, ing) => sum + ing.price, 0);
+
+  const handleAddToCart = () => {
+    toast({
+      title: "Custom drink added!",
+      description: `Your drink with ${selectedIngredients.length} ingredients has been added to cart.`,
+    });
+    console.log("Added custom drink to cart", selectedIngredients);
+  };
+
+  return (
+    <div className="pb-20">
+      <div className="max-w-7xl mx-auto p-4">
+        <h1 className="font-heading font-bold text-3xl mb-2">
+          Build Your Drink
+        </h1>
+        <p className="text-muted-foreground mb-6">
+          Create a custom drink tailored to your needs
+        </p>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <Tabs defaultValue="base" className="w-full">
+              <TabsList className="w-full grid grid-cols-4 mb-4">
+                <TabsTrigger value="base" data-testid="tab-base">Base</TabsTrigger>
+                <TabsTrigger value="protein" data-testid="tab-protein">Protein</TabsTrigger>
+                <TabsTrigger value="supplements" data-testid="tab-supplements">Supplements</TabsTrigger>
+                <TabsTrigger value="flavors" data-testid="tab-flavors">Flavors</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="base" className="space-y-2">
+                {mockIngredients.base.map(ingredient => (
+                  <IngredientSelector
+                    key={ingredient.id}
+                    ingredient={ingredient}
+                    selected={selectedIds.includes(ingredient.id)}
+                    onToggle={toggleIngredient}
+                  />
+                ))}
+              </TabsContent>
+
+              <TabsContent value="protein" className="space-y-2">
+                {mockIngredients.protein.map(ingredient => (
+                  <IngredientSelector
+                    key={ingredient.id}
+                    ingredient={ingredient}
+                    selected={selectedIds.includes(ingredient.id)}
+                    onToggle={toggleIngredient}
+                  />
+                ))}
+              </TabsContent>
+
+              <TabsContent value="supplements" className="space-y-2">
+                {mockIngredients.supplements.map(ingredient => (
+                  <IngredientSelector
+                    key={ingredient.id}
+                    ingredient={ingredient}
+                    selected={selectedIds.includes(ingredient.id)}
+                    onToggle={toggleIngredient}
+                  />
+                ))}
+              </TabsContent>
+
+              <TabsContent value="flavors" className="space-y-2">
+                {mockIngredients.flavors.map(ingredient => (
+                  <IngredientSelector
+                    key={ingredient.id}
+                    ingredient={ingredient}
+                    selected={selectedIds.includes(ingredient.id)}
+                    onToggle={toggleIngredient}
+                  />
+                ))}
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          <div>
+            <DrinkPreview
+              ingredients={selectedIngredients.map(i => i.name)}
+              totalCalories={totalCalories}
+              totalPrice={totalPrice}
+            />
+            <Button
+              className="w-full mt-4"
+              size="lg"
+              onClick={handleAddToCart}
+              data-testid="button-add-custom-drink"
+            >
+              Add to Cart
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
