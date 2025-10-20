@@ -7,7 +7,7 @@ interface RecommendationCardProps {
   drinkName: string;
   reason: string;
   image: string;
-  onAdd?: () => void;
+  onSelect?: () => void;
   onDismiss?: () => void;
 }
 
@@ -15,7 +15,7 @@ export default function RecommendationCard({
   drinkName,
   reason,
   image,
-  onAdd,
+  onSelect,
   onDismiss,
 }: RecommendationCardProps) {
   return (
@@ -44,10 +44,10 @@ export default function RecommendationCard({
             <div className="flex gap-2">
               <Button
                 size="sm"
-                onClick={onAdd}
-                data-testid="button-add-recommendation"
+                onClick={onSelect}
+                data-testid="button-select-recommendation"
               >
-                Add to Cart
+                Order Now
               </Button>
               <Button
                 size="sm"

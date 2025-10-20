@@ -32,7 +32,7 @@ function App() {
       <TooltipProvider>
         <ThemeProvider>
           <div className="min-h-screen bg-background text-foreground">
-            <TopBar cartCount={2} onCartClick={() => console.log("Cart clicked")} />
+            <TopBar />
             <main>
               <Router />
             </main>

@@ -1,14 +1,8 @@
-import { ShoppingCart, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "./ThemeProvider";
-import { Badge } from "@/components/ui/badge";
 
-interface TopBarProps {
-  cartCount?: number;
-  onCartClick?: () => void;
-}
-
-export default function TopBar({ cartCount = 0, onCartClick }: TopBarProps) {
+export default function TopBar() {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -23,39 +17,18 @@ export default function TopBar({ cartCount = 0, onCartClick }: TopBarProps) {
           </h1>
         </div>
         
-        <div className="flex items-center gap-2">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={toggleTheme}
-            data-testid="button-theme-toggle"
-          >
-            {theme === "light" ? (
-              <Moon className="w-5 h-5" />
-            ) : (
-              <Sun className="w-5 h-5" />
-            )}
-          </Button>
-          
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={onCartClick}
-            data-testid="button-cart"
-            className="relative"
-          >
-            <ShoppingCart className="w-5 h-5" />
-            {cartCount > 0 && (
-              <Badge
-                variant="destructive"
-                className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs"
-                data-testid="text-cart-count"
-              >
-                {cartCount}
-              </Badge>
-            )}
-          </Button>
-        </div>
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={toggleTheme}
+          data-testid="button-theme-toggle"
+        >
+          {theme === "light" ? (
+            <Moon className="w-5 h-5" />
+          ) : (
+            <Sun className="w-5 h-5" />
+          )}
+        </Button>
       </div>
     </header>
   );

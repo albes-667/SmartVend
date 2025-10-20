@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OrderCard from "@/components/OrderCard";
+import PaymentModal from "@/components/PaymentModal";
 import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
@@ -11,6 +12,7 @@ const mockOrders = [
     price: 4.99,
     status: "ready" as const,
     timestamp: "2 min ago",
+    image: "⚡",
   },
   {
     id: "2",
@@ -18,6 +20,7 @@ const mockOrders = [
     price: 6.50,
     status: "pending" as const,
     timestamp: "Just now",
+    image: "💪",
   },
   {
     id: "3",
@@ -25,6 +28,7 @@ const mockOrders = [
     price: 6.49,
     status: "completed" as const,
     timestamp: "1 hour ago",
+    image: "🥤",
   },
   {
     id: "4",
@@ -32,20 +36,29 @@ const mockOrders = [
     price: 3.99,
     status: "completed" as const,
     timestamp: "Yesterday",
+    image: "💧",
   },
 ];
 
 export default function Orders() {
   const [orders] = useState(mockOrders);
+  const [selectedOrder, setSelectedOrder] = useState<typeof mockOrders[0] | null>(null);
   const { toast } = useToast();
 
   const handleReorder = (id: string) => {
     const order = orders.find(o => o.id === id);
+    if (order) {
+      setSelectedOrder(order);
+    }
+  };
+
+  const handlePayment = () => {
     toast({
-      title: "Reordered",
-      description: `${order?.drinkName} has been added to your cart.`,
+      title: "Payment Successful!",
+      description: `Your ${selectedOrder?.drinkName} is being prepared. Check the vending machine.`,
     });
-    console.log(`Reordering ${id}`);
+    console.log("Reordered", selectedOrder?.drinkName);
+    setSelectedOrder(null);
   };
 
   const activeOrders = orders.filter(o => o.status !== "completed");
@@ -54,9 +67,12 @@ export default function Orders() {
   return (
     <div className="pb-20">
       <div className="max-w-3xl mx-auto p-4">
-        <h1 className="font-heading font-bold text-3xl mb-6">
+        <h1 className="font-heading font-bold text-3xl mb-2">
           Your Orders
         </h1>
+        <p className="text-muted-foreground mb-6">
+          Track your orders and reorder your favorites
+        </p>
 
         <Tabs defaultValue="active" className="w-full">
           <TabsList className="w-full grid grid-cols-2 mb-6">
@@ -101,6 +117,17 @@ export default function Orders() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {selectedOrder && (
+        <PaymentModal
+          open={!!selectedOrder}
+          onOpenChange={(open) => !open && setSelectedOrder(null)}
+          drinkName={selectedOrder.drinkName}
+          price={selectedOrder.price}
+          image={selectedOrder.image}
+          onPay={handlePayment}
+        />
+      )}
     </div>
   );
 }

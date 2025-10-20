@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Zap } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 
 interface DrinkCardProps {
   id: string;
@@ -11,7 +11,7 @@ interface DrinkCardProps {
   supplements: string[];
   calories: number;
   protein: number;
-  onAddToCart?: (id: string) => void;
+  onSelect?: (id: string) => void;
 }
 
 export default function DrinkCard({
@@ -22,7 +22,7 @@ export default function DrinkCard({
   supplements,
   calories,
   protein,
-  onAddToCart,
+  onSelect,
 }: DrinkCardProps) {
   return (
     <Card
@@ -65,12 +65,12 @@ export default function DrinkCard({
         </div>
         
         <Button
-          onClick={() => onAddToCart?.(id)}
+          onClick={() => onSelect?.(id)}
           className="w-full"
-          data-testid={`button-add-to-cart-${id}`}
+          data-testid={`button-select-drink-${id}`}
         >
-          <Plus className="w-4 h-4 mr-2" />
-          Add to Cart
+          <ShoppingBag className="w-4 h-4 mr-2" />
+          Order Now
         </Button>
       </div>
     </Card>

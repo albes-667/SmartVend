@@ -7,7 +7,7 @@ export default function RecommendationCardExample() {
         drinkName="Recovery Pro"
         reason="Your Whoop data shows high strain today. This drink will help with muscle recovery."
         image="🥤"
-        onAdd={() => console.log("Added recommendation")}
+        onSelect={() => console.log("Selected recommendation")}
         onDismiss={() => console.log("Dismissed recommendation")}
       />
     </div>

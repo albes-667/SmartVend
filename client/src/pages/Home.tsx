@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Search, Filter } from "lucide-react";
 import DrinkCard from "@/components/DrinkCard";
 import RecommendationCard from "@/components/RecommendationCard";
+import PaymentModal from "@/components/PaymentModal";
 import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
@@ -67,23 +68,30 @@ const mockDrinks = [
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showRecommendation, setShowRecommendation] = useState(true);
+  const [selectedDrink, setSelectedDrink] = useState<typeof mockDrinks[0] | null>(null);
   const { toast } = useToast();
 
-  const handleAddToCart = (id: string) => {
+  const handleSelectDrink = (id: string) => {
     const drink = mockDrinks.find(d => d.id === id);
-    toast({
-      title: "Added to cart",
-      description: `${drink?.name} has been added to your cart.`,
-    });
-    console.log(`Added drink ${id} to cart`);
+    if (drink) {
+      setSelectedDrink(drink);
+    }
   };
 
-  const handleAddRecommendation = () => {
+  const handleSelectRecommendation = () => {
+    const drink = mockDrinks.find(d => d.name === "Recovery Pro");
+    if (drink) {
+      setSelectedDrink(drink);
+    }
+  };
+
+  const handlePayment = () => {
     toast({
-      title: "Added to cart",
-      description: "Recovery Pro has been added to your cart.",
+      title: "Payment Successful!",
+      description: `Your ${selectedDrink?.name} is being prepared. Check the vending machine.`,
     });
-    setShowRecommendation(false);
+    console.log("Payment processed for", selectedDrink?.name);
+    setSelectedDrink(null);
   };
 
   return (
@@ -118,7 +126,7 @@ export default function Home() {
               drinkName="Recovery Pro"
               reason="Your Whoop data shows high strain today. This drink will help with muscle recovery."
               image="💪"
-              onAdd={handleAddRecommendation}
+              onSelect={handleSelectRecommendation}
               onDismiss={() => setShowRecommendation(false)}
             />
           </section>
@@ -137,12 +145,23 @@ export default function Home() {
                 <DrinkCard
                   key={drink.id}
                   {...drink}
-                  onAddToCart={handleAddToCart}
+                  onSelect={handleSelectDrink}
                 />
               ))}
           </div>
         </section>
       </div>
+
+      {selectedDrink && (
+        <PaymentModal
+          open={!!selectedDrink}
+          onOpenChange={(open) => !open && setSelectedDrink(null)}
+          drinkName={selectedDrink.name}
+          price={selectedDrink.price}
+          image={selectedDrink.image}
+          onPay={handlePayment}
+        />
+      )}
     </div>
   );
 }

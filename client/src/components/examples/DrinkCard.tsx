@@ -11,7 +11,7 @@ export default function DrinkCardExample() {
         supplements={["Caffeine", "B-Vitamins", "Taurine"]}
         calories={120}
         protein={5}
-        onAddToCart={(id) => console.log(`Added drink ${id} to cart`)}
+        onSelect={(id) => console.log(`Selected drink ${id}`)}
       />
     </div>
   );

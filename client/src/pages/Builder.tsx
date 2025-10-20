@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import IngredientSelector from "@/components/IngredientSelector";
 import DrinkPreview from "@/components/DrinkPreview";
+import PaymentModal from "@/components/PaymentModal";
 import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
@@ -40,6 +41,7 @@ const allIngredients = [
 
 export default function Builder() {
   const [selectedIds, setSelectedIds] = useState<string[]>(["water"]);
+  const [showPayment, setShowPayment] = useState(false);
   const { toast } = useToast();
 
   const toggleIngredient = (id: string) => {
@@ -57,12 +59,17 @@ export default function Builder() {
   const totalCalories = selectedIngredients.reduce((sum, ing) => sum + ing.calories, 0);
   const totalPrice = 2.99 + selectedIngredients.reduce((sum, ing) => sum + ing.price, 0);
 
-  const handleAddToCart = () => {
+  const handleOrderNow = () => {
+    setShowPayment(true);
+  };
+
+  const handlePayment = () => {
     toast({
-      title: "Custom drink added!",
-      description: `Your drink with ${selectedIngredients.length} ingredients has been added to cart.`,
+      title: "Payment Successful!",
+      description: `Your custom drink is being prepared. Check the vending machine.`,
     });
-    console.log("Added custom drink to cart", selectedIngredients);
+    console.log("Payment processed for custom drink", selectedIngredients);
+    setShowPayment(false);
   };
 
   return (
@@ -140,14 +147,23 @@ export default function Builder() {
             <Button
               className="w-full mt-4"
               size="lg"
-              onClick={handleAddToCart}
-              data-testid="button-add-custom-drink"
+              onClick={handleOrderNow}
+              data-testid="button-order-custom-drink"
             >
-              Add to Cart
+              Order Now
             </Button>
           </div>
         </div>
       </div>
+
+      <PaymentModal
+        open={showPayment}
+        onOpenChange={setShowPayment}
+        drinkName="Custom Drink"
+        price={totalPrice}
+        image="🥤"
+        onPay={handlePayment}
+      />
     </div>
   );
 }
