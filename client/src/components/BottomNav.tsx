@@ -1,4 +1,4 @@
-import { Home, Beaker, Activity, User } from "lucide-react";
+import { Home, Beaker, ShoppingBag, Activity, User } from "lucide-react";
 import { useLocation, Link } from "wouter";
 
 export default function BottomNav() {
@@ -7,6 +7,7 @@ export default function BottomNav() {
   const navItems = [
     { icon: Home, label: "Home", path: "/" },
     { icon: Beaker, label: "Builder", path: "/builder" },
+    { icon: ShoppingBag, label: "Orders", path: "/orders" },
     { icon: Activity, label: "Health", path: "/health" },
     { icon: User, label: "Profile", path: "/profile" },
   ];

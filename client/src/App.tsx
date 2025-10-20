@@ -8,6 +8,7 @@ import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
 import Home from "@/pages/Home";
 import Builder from "@/pages/Builder";
+import Orders from "@/pages/Orders";
 import Health from "@/pages/Health";
 import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
@@ -17,6 +18,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/builder" component={Builder} />
+      <Route path="/orders" component={Orders} />
       <Route path="/health" component={Health} />
       <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
