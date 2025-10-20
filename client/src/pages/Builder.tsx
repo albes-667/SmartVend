@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import IngredientSelector from "@/components/IngredientSelector";
 import DrinkPreview from "@/components/DrinkPreview";
 import PaymentModal from "@/components/PaymentModal";
+import IngredientRecommendationCard from "@/components/IngredientRecommendationCard";
 import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
@@ -42,6 +43,7 @@ const allIngredients = [
 export default function Builder() {
   const [selectedIds, setSelectedIds] = useState<string[]>(["water"]);
   const [showPayment, setShowPayment] = useState(false);
+  const [showSuggestion, setShowSuggestion] = useState(true);
   const { toast } = useToast();
 
   const toggleIngredient = (id: string) => {
@@ -50,6 +52,18 @@ export default function Builder() {
         ? prev.filter(i => i !== id)
         : [...prev, id]
     );
+  };
+
+  const handleAddSuggestedIngredient = () => {
+    // Add electrolytes based on Garmin recommendation
+    if (!selectedIds.includes("electrolytes")) {
+      setSelectedIds(prev => [...prev, "electrolytes"]);
+      toast({
+        title: "Ingredient added",
+        description: "Electrolytes have been added to your drink.",
+      });
+    }
+    setShowSuggestion(false);
   };
 
   const selectedIngredients = allIngredients.filter(ing =>
@@ -81,6 +95,19 @@ export default function Builder() {
         <p className="text-muted-foreground mb-6">
           Create a custom drink tailored to your needs
         </p>
+
+        {showSuggestion && (
+          <div className="mb-6">
+            <IngredientRecommendationCard
+              ingredient="Electrolytes"
+              reason="Your Garmin shows you've burned 450 calories in the last hour."
+              benefit="Electrolytes will help restore minerals lost through sweat"
+              source="garmin"
+              onAdd={handleAddSuggestedIngredient}
+              onDismiss={() => setShowSuggestion(false)}
+            />
+          </div>
+        )}
 
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">

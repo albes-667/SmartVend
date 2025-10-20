@@ -4,8 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Search, Filter } from "lucide-react";
 import DrinkCard from "@/components/DrinkCard";
 import RecommendationCard from "@/components/RecommendationCard";
+import IngredientRecommendationCard from "@/components/IngredientRecommendationCard";
 import PaymentModal from "@/components/PaymentModal";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 //todo: remove mock functionality
 const mockDrinks = [
@@ -67,9 +69,11 @@ const mockDrinks = [
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [showRecommendation, setShowRecommendation] = useState(true);
+  const [showDrinkRecommendation, setShowDrinkRecommendation] = useState(true);
+  const [showIngredientSuggestion, setShowIngredientSuggestion] = useState(true);
   const [selectedDrink, setSelectedDrink] = useState<typeof mockDrinks[0] | null>(null);
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const handleSelectDrink = (id: string) => {
     const drink = mockDrinks.find(d => d.id === id);
@@ -83,6 +87,18 @@ export default function Home() {
     if (drink) {
       setSelectedDrink(drink);
     }
+  };
+
+  const handleAddIngredient = () => {
+    toast({
+      title: "Suggestion saved",
+      description: "Extra protein will be added when you build a custom drink.",
+    });
+    setShowIngredientSuggestion(false);
+    // Navigate to builder after a short delay
+    setTimeout(() => {
+      setLocation("/builder");
+    }, 500);
   };
 
   const handlePayment = () => {
@@ -117,18 +133,32 @@ export default function Home() {
       </div>
 
       <div className="max-w-7xl mx-auto p-4 space-y-6">
-        {showRecommendation && (
+        {(showDrinkRecommendation || showIngredientSuggestion) && (
           <section>
             <h2 className="font-heading font-bold text-2xl mb-4">
               Recommended for You
             </h2>
-            <RecommendationCard
-              drinkName="Recovery Pro"
-              reason="Your Whoop data shows high strain today. This drink will help with muscle recovery."
-              image="💪"
-              onSelect={handleSelectRecommendation}
-              onDismiss={() => setShowRecommendation(false)}
-            />
+            <div className="space-y-3">
+              {showDrinkRecommendation && (
+                <RecommendationCard
+                  drinkName="Recovery Pro"
+                  reason="Your Whoop data shows high strain today. This drink will help with muscle recovery."
+                  image="💪"
+                  onSelect={handleSelectRecommendation}
+                  onDismiss={() => setShowDrinkRecommendation(false)}
+                />
+              )}
+              {showIngredientSuggestion && (
+                <IngredientRecommendationCard
+                  ingredient="Extra Protein"
+                  reason="Your Whoop data shows 15.8 strain from today's workout."
+                  benefit="20g of protein will help with muscle recovery and growth"
+                  source="whoop"
+                  onAdd={handleAddIngredient}
+                  onDismiss={() => setShowIngredientSuggestion(false)}
+                />
+              )}
+            </div>
           </section>
         )}
 
